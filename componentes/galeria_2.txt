@@ -1,0 +1,1186 @@
+- Gallery2:
+    Control: Gallery@2.15.0
+    Variant: Vertical
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      Height: =570
+      Items: |-
+        =Filter(
+            T_PROJECTS,
+            If(!IsBlank(filterTitle.Text),StartsWith(nombreKR,filterTitle.Text),true),
+            If(!IsBlank(filterEstado.Selected.Value) && filterEstado.Selected.Value <> "todos",
+                ID in ForAll(
+                        Filter(
+                            T_STS_PROJECTS,
+                            nombreEstado = filterEstado.Selected.Value && status.Value = "activo"
+                        ),
+                        nombreProyectoAsociado.Id
+                    ), true
+            ),
+            If(!IsBlank(filterLider.Selected.Value),
+                usuarioAprobador.DisplayName = filterLider.Selected.Value, true
+            ),
+            If(!IsBlank(filterResponsable.Selected.Value),
+                filterResponsable.Selected.Value in ShowColumns(responsables,DisplayName), true
+            ),
+            //If(!IsBlank(filterTrimestre.Selected.Value);Q.Value = filterTrimestre.Selected.Value;true);
+            If(!IsBlank(filterAnio.Selected.Value),Year(fechaProgramadainicio) = filterAnio.Selected.Value,true),
+            If(!IsBlank(filterEquipo.Selected.Value),'Creado por'.Department = filterEquipo.Selected.Value, true)
+        )
+      TemplateSize: =212
+      Visible: =If(cambioVistaTriple.activeToggleID = 1, true, false)
+      Width: =1270
+      X: =53
+      Y: =190
+    Children:
+      - HtmlText1:
+          Control: HtmlViewer@2.1.0
+          Properties:
+            Height: =212
+            HtmlText: |-
+              =$"<div style='border-radius: 5px;padding: 100px;margin: 0px;background-color: #f9f9f9;border-bottom: 3px solid rgba(0,0,0,0.7);border-top: 2px solid rgba(0,0,0,0.3);border-left: 2px solid rgba(0,0,0,0.3);border-right: 2px solid rgba(0,0,0,0.3);'></div>"
+            OnSelect: =Select(Parent)
+            PaddingBottom: =1
+            PaddingLeft: =1
+            PaddingRight: =1
+            PaddingTop: =1
+            Width: =1252
+      - HtmlText1_1:
+          Control: HtmlViewer@2.1.0
+          Properties:
+            Height: =156
+            HtmlText: |-
+              =$"<div style='border-radius: 5px;padding: 75px;margin: 0px;background-color: #EEEFED;'></div>"
+            OnSelect: =Select(Parent)
+            PaddingBottom: =1
+            PaddingLeft: =1
+            PaddingRight: =1
+            PaddingTop: =1
+            Visible: =If(Lower(estadoKRtext.Text)="rechazado",false,true)
+            Width: =458
+            X: =787
+            Y: =40
+      - TextCanvas2:
+          Control: ModernText@1.0.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0.1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =1
+            Fill: =RGBA(0, 0, 0, 0.03)
+            Font: =Font.Arial
+            FontWeight: =FontWeight.Lighter
+            Height: =41
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Size: =11
+            Text: =ThisItem.objetivoKR
+            VerticalAlign: =VerticalAlign.Top
+            Width: =392
+            X: =10
+            Y: =121
+      - TextCanvas2_2:
+          Control: ModernText@1.0.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0.1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =1
+            Fill: =RGBA(0, 0, 0, 0.03)
+            Font: =Font.Arial
+            FontWeight: =FontWeight.Lighter
+            Height: =40
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Size: =11
+            Text: =ThisItem.descripcionKR
+            VerticalAlign: =VerticalAlign.Top
+            Width: =392
+            X: =10
+            Y: =61
+      - Gallery3:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            AccessibleLabel: =Self.Selected.ID
+            DisplayMode: |-
+              =If(
+                  Or(Lower(estadoKRtext.Text)="pausado",Lower(estadoKRtext.Text)="bloqueado"),
+                  DisplayMode.View,
+                  DisplayMode.Edit
+              )
+            Height: =135
+            Items: |
+              =Filter(T_ACTIVE_PROJECT_TASKS, nombreProyectoAsociado.Id = ThisItem.ID)
+            TemplateSize: =22
+            Visible: =If(Lower(estadoKRtext.Text)="rechazado",false,true)
+            Width: =460
+            X: =785
+            Y: =63
+          Children:
+            - TextCanvas3_1:
+                Control: Text@0.0.51
+                Properties:
+                  Height: =20
+                  Text: ="• " & ThisItem.nombreTareas
+                  Width: =300
+                  X: =7
+                  Y: =1
+            - ButtonCanvas2:
+                Control: Button@0.0.45
+                Properties:
+                  Appearance: ='ButtonCanvas.Appearance'.Outline
+                  FontSize: =14
+                  Height: =22
+                  Icon: ="Edit"
+                  IconStyle: ='ButtonCanvas.IconStyle'.Filled
+                  Layout: ='ButtonCanvas.Layout'.IconOnly
+                  OnSelect: |-
+                    =/*If(
+                        nombreTarea.DisplayMode = DisplayMode.Edit;
+                        UpdateContext({mode: DisplayMode.View});
+                        UpdateContext({mode: DisplayMode.Edit})
+                    )¨
+                    */
+                    Set(pouplista_4,true)
+                  PaddingBottom: =5
+                  PaddingLeft: =5
+                  PaddingRight: =5
+                  PaddingTop: =5
+                  Visible: |-
+                    =If(
+                        Or(
+                            LookUp(T_PROJECTS,ID = ThisItem.nombreProyectoAsociado.Id,estadoActual) = "cerrado",
+                            ThisItem.estadoActual="cerrado"
+                        ),
+                        false,
+                        Boolean(visibleBotonPerUser.Text)
+                    )
+                  Width: =25
+                  X: =320
+            - ButtonCanvas2_1:
+                Control: Button@0.0.45
+                Properties:
+                  Appearance: ='ButtonCanvas.Appearance'.Outline
+                  FontSize: =14
+                  Height: =22
+                  Icon: ="Delete"
+                  IconStyle: ='ButtonCanvas.IconStyle'.Filled
+                  Layout: ='ButtonCanvas.Layout'.IconOnly
+                  OnSelect: |-
+                    =RemoveIf(
+                        T_ACTIVE_PROJECT_TASKS,
+                        ID = ThisItem.ID
+                    )
+                  PaddingBottom: =5
+                  PaddingLeft: =5
+                  PaddingRight: =5
+                  PaddingTop: =5
+                  Visible: |-
+                    =If(
+                        Or(
+                            LookUp(T_PROJECTS,ID = ThisItem.nombreProyectoAsociado.Id,estadoActual) = "cerrado",
+                            ThisItem.estadoActual="cerrado"
+                        ),
+                        false,
+                        Boolean(visibleBotonPerUser.Text)
+                    )
+                  Width: =25
+                  X: =350
+            - ContainerPlay:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Height: =22
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Visible: =If(Or(ThisItem.estadoActual="registrado",ThisItem.estadoActual="pausado"),true,false)
+                  Width: =56
+                  X: =385
+                Children:
+                  - SVG:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: ="Pause"
+                        BorderColor: =RGBA(0, 0, 0, 0.15)
+                        BorderThickness: =1
+                        Fill: =RGBA(152, 208, 70, 1)
+                        FocusedBorderThickness: =0
+                        Height: =20
+                        Image: ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='15px' height='20px' viewBox='0 0 20 20' fill='#000000' stroke='none' stroke-width='0' stroke-linecap='round' stroke-linejoin='round'><path d='M17.22 8.68a1.5 1.5 0 0 1 0 2.63l-10 5.5A1.5 1.5 0 0 1 5 15.5v-11A1.5 1.5 0 0 1 7.22 3.2l10 5.5Z'/></svg>")
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Width: =25
+                        X: =13
+                        Y: =2
+                  - Button1:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Appearance: =ButtonAppearance.Transparent
+                        Height: =22
+                        OnSelect: |-
+                          =CambiarEstadoTarea(
+                              ThisItem.ID,
+                              ThisItem.nombreTareas,
+                              "en curso",
+                              true
+                          )
+                        Text: =
+                        Width: =25
+                        X: =13
+            - ContainerPauses:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Height: =22
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Visible: =If(ThisItem.estadoActual="en curso",true,false)
+                  Width: =26
+                  X: =385
+                Children:
+                  - SVG_1:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: ="Pause"
+                        BorderColor: =RGBA(0, 0, 0, 0.15)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 191, 0, 1)
+                        FocusedBorderThickness: =0
+                        Height: =20
+                        Image: |+
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='15px' height='20px' viewBox='0 0 20 20' fill='#000000' stroke='none' stroke-width='0' stroke-linecap='round' stroke-linejoin='round'><path d='M5 2a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H5Zm8 0a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-2Z'/></svg>")
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Width: =25
+                        Y: =2
+                  - Button1_1:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Appearance: =ButtonAppearance.Transparent
+                        Height: =22
+                        OnSelect: |-
+                          =CambiarEstadoTarea(
+                              ThisItem.ID,
+                              ThisItem.nombreTareas,
+                              "pausado",
+                              true
+                          )
+                        Text: =
+                        Width: =25
+            - ContainerStop:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Height: =22
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Visible: =If(ThisItem.estadoActual="en curso",true,false)
+                  Width: =26
+                  X: =415
+                Children:
+                  - SVG_2:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: ="Pause"
+                        BorderColor: =RGBA(0, 0, 0, 0.15)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 0, 0, 1)
+                        FocusedBorderThickness: =0
+                        Height: =20
+                        Image: |
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='15px' height='20px' viewBox='0 0 20 20' fill='#000000' stroke='none' stroke-width='0' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 3C3.67 3 3 3.67 3 4.5v11c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5v-11c0-.83-.67-1.5-1.5-1.5h-11Z'/></svg>")
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Width: =25
+                        Y: =2
+                  - Button1_2:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Appearance: =ButtonAppearance.Transparent
+                        Height: =22
+                        OnSelect: |-
+                          =CambiarEstadoTarea(
+                              ThisItem.ID,
+                              ThisItem.nombreTareas,
+                              "cerrado",
+                              true
+                          )
+                        Text: =
+                        Width: =25
+            - textoTareaCerrada:
+                Control: ModernText@1.0.0
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(45, 128, 40, 1)
+                  FontWeight: =FontWeight.Semibold
+                  Height: =22
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="--Tarea cerrada--"
+                  Visible: =ThisItem.estadoActual="cerrado"
+                  Width: =120
+                  X: =320
+      - TextCanvas4:
+          Control: Text@0.0.51
+          Properties:
+            Align: ='TextCanvas.Align'.Center
+            BorderRadius: =5
+            Fill: =RGBA(0, 0, 0, 0.13)
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 1)
+            Height: =27
+            PaddingLeft: =4
+            PaddingTop: =3
+            Size: =12
+            Text: =ThisItem.codigoKR
+            VerticalAlign: =VerticalAlign.Middle
+            Weight: ='TextCanvas.Weight'.Bold
+            Width: =78
+            X: =10
+            Y: =8
+      - TextCanvas4_1:
+          Control: Text@0.0.51
+          Properties:
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            Height: =21
+            Text: ="Descripción"
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =222
+            X: =10
+            Y: =42
+      - TextCanvas4_2:
+          Control: Text@0.0.51
+          Properties:
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            Height: =21
+            Text: ="Objetivo"
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =222
+            X: =10
+            Y: =102
+      - TextCanvas4_4:
+          Control: Text@0.0.51
+          Properties:
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            FontUnderline: =true
+            Height: =22
+            Size: =13
+            Text: =If(Lower(estadoKRtext.Text) = "rechazado", "Motivo de Rechazo","Tareas")
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =150
+            X: =799
+            Y: =42
+      - TextCanvas2_4:
+          Control: ModernText@1.0.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0.1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =1
+            Fill: =RGBA(0, 0, 0, 0.03)
+            Font: =Font.Arial
+            FontWeight: =FontWeight.Lighter
+            Height: =65
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Size: =11
+            Text: =ThisItem.problemaNecesidad
+            VerticalAlign: =VerticalAlign.Top
+            Width: =250
+            X: =523
+            Y: =37
+      - TextCanvas4_6:
+          Control: Text@0.0.51
+          Properties:
+            Align: ='TextCanvas.Align'.End
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            Height: =61
+            Size: =13
+            Text: |-
+              ="Problema/
+              Necesidad"
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =70
+            X: =442
+            Y: =39
+      - TextCanvas2_5:
+          Control: Text@0.0.51
+          Properties:
+            Fill: =RGBA(0, 0, 0, 0.03)
+            Font: =Font.Arial
+            Height: =20
+            Size: =12
+            Text: |-
+              =//Concatenate(First(Split(ThisItem.usuarioAprobador.DisplayName; " ")).Value; " "; Last(FirstN(Split(ThisItem.usuarioAprobador.DisplayName; " "); CountRows(Split(ThisItem.usuarioAprobador.DisplayName; " ")) - 1)).Value)
+
+              ThisItem.stakeholders
+            Width: =250
+            X: =523
+            Y: =112
+      - TextCanvas4_7:
+          Control: Text@0.0.51
+          Properties:
+            Align: ='TextCanvas.Align'.End
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            Height: =20
+            Text: ="Stakeholders"
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =100
+            X: =411
+            Y: =112
+      - TextCanvas4_8:
+          Control: Text@0.0.51
+          Properties:
+            Align: ='TextCanvas.Align'.End
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            Height: =21
+            Text: ="Estado"
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =70
+            X: =442
+            Y: =11
+      - TextCanvas4_10:
+          Control: Text@0.0.51
+          Group: periodoEstimado
+          Properties:
+            Align: ='TextCanvas.Align'.End
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            Height: =20
+            Text: ="Período estimado"
+            Visible: |-
+              =If(
+                  Lower(estadoKRtext.Text) = "registrado",
+                  false,
+                  true
+              )
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =153
+            X: =358
+            Y: =173
+      - fecini:
+          Control: Text@0.0.51
+          Group: periodoEstimado
+          Properties:
+            Font: =Font.Arial
+            Height: =22
+            Size: =12
+            Text: =Text(ThisItem.fechaProgramadainicio,"dd/mm/yyyy")
+            VerticalAlign: =VerticalAlign.Bottom
+            Visible: |-
+              =If(
+                  Lower(estadoKRtext.Text) = "registrado",
+                  false,
+                  true
+              )
+            Width: =70
+            X: =525
+            Y: =168
+      - fecfin:
+          Control: Text@0.0.51
+          Group: periodoEstimado
+          Properties:
+            Font: =Font.Arial
+            Height: =22
+            Size: =12
+            Text: =Text(ThisItem.fechaProgramadaFin,"dd/mm/yyyy")
+            VerticalAlign: =VerticalAlign.Bottom
+            Visible: |-
+              =If(
+                  Lower(estadoKRtext.Text) = "registrado",
+                  false,
+                  true
+              )
+            Width: =70
+            X: =619
+            Y: =168
+      - TextCanvas4_11:
+          Control: Text@0.0.51
+          Properties:
+            Align: ='TextCanvas.Align'.End
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            Height: =20
+            Text: ="Beneficio"
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =93
+            X: =418
+            Y: =142
+      - TextCanvas2_8:
+          Control: Text@0.0.51
+          Properties:
+            Fill: =RGBA(0, 0, 0, 0.03)
+            Height: =21
+            Size: =12
+            Text: |
+              =ThisItem.unidadDeMedida.Value
+            Width: =250
+            X: =523
+            Y: =141
+      - TextCanvas2_10:
+          Control: Text@0.0.51
+          Group: periodoEstimado
+          Properties:
+            Align: ='TextCanvas.Align'.Center
+            Height: =21
+            Text: |
+              ="-"
+            Visible: |-
+              =If(
+                  Lower(estadoKRtext.Text) = "registrado",
+                  false,
+                  true
+              )
+            Width: =28
+            X: =588
+            Y: =168
+      - TextCanvas2_12:
+          Control: ModernText@1.0.0
+          Properties:
+            Color: =RGBA(0, 0, 0, 1)
+            Font: =Font.Arial
+            FontWeight: =FontWeight.Bold
+            Height: =23
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =14
+            Text: =ThisItem.nombreKR
+            VerticalAlign: =VerticalAlign.Top
+            Width: =336
+            X: =105
+            Y: =11
+      - btnCambiarEstado:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 153, 204, 1)
+            BorderStyle: |+
+              =BorderStyle.Solid
+
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =RGBA(0, 153, 204, 1)
+            Font: =Font.Arial
+            FontWeight: =FontWeight.Normal
+            Height: =24
+            HoverBorderColor: =RGBA(214, 221, 224, 1)
+            HoverColor: =RGBA(0, 0, 0, 1)
+            HoverFill: =ColorValue("#f7f7f7")
+            OnSelect: |-
+              =Switch(
+                  Lower(Self.Text),
+
+                  "evaluar",
+                      Set(varShowEvaluateProject,true);
+                      Set(varEvalTab, ""),
+
+                  "priorizar",
+                      Set(varShowEvaluateProject,true);
+                      Set(varEvalTab, "priority"),
+
+                  "iniciar",
+                      CambiarEstadoProyecto(
+                          ThisItem.ID,
+                          ThisItem.nombreKR,
+                          "en curso"
+                      ),
+
+                  "reanudar",
+                      CambiarEstadoProyecto(
+                          ThisItem.ID,
+                          ThisItem.nombreKR,
+                          "en curso"
+                      ),
+                  "cerrar",
+                      Notify("Sin lógica establecida",NotificationType.Information)
+              );
+               /*
+              If(
+                  Lower(Self.Text) = "finalizar" && verificarTareas.Text = "false";  
+                  Notify(
+                      "No puede finalizar el KR sin completar las tareas";
+                      NotificationType.Error
+                  );
+                  Set(pouplista_2;true)
+              );;
+              If(
+                  Lower(Self.Text) = "aprobar" && ThisItem.unidadDeMedida.Value <> "Hito";
+                  Set(displayModeVar;DisplayMode.Edit);
+                  Set(displayModeVar;DisplayMode.View)
+              )
+              */
+            PaddingBottom: =2
+            PaddingLeft: =2
+            PaddingRight: =2
+            PaddingTop: =2
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Size: =10
+            Text: |-
+              =
+              Switch(
+                  Lower(estadoKRtext.Text), 
+                  "registrado", "Evaluar",
+                  "en evaluación", "Evaluar",
+                  "aprobado", "Priorizar",
+                  "priorizado", "Iniciar",
+                  "en curso", "Cerrar",
+                  "bloqueado", "Reanudar",
+                  "pausado", "Reanudar"
+              )
+            Visible: |-
+              =Switch(
+                  Lower(estadoKRtext.Text),
+                  "rechazado", false,
+                  "cancelado", false,
+                  "cerrado", false,
+                  Boolean(visibleBotonPerUser.Text)
+              )
+            Width: =82
+            X: =789
+            Y: =7
+      - estadoKRtext:
+          Control: ModernText@1.0.0
+          Properties:
+            Align: =Align.Center
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: |-
+              =Switch(
+                  Lower(estadoKRtext.Text),
+                  "registrado", RGBA(107, 114, 128, 1), // Gris azulado
+                  "en evaluación", RGBA(245, 158, 11, 1),   // Ambar
+                  "aprobado",       RGBA(59, 130, 246, 1), // Azul
+                  "priorizado",     RGBA(139, 92, 246, 1), // violeta
+                  "en curso",       RGBA(34, 197, 94, 1), // verde
+                  "bloqueado",      RGBA(239, 68, 68, 1), // rojo
+                  "pausado",        RGBA(249, 115, 22, 1),//naranja
+                  "cerrado",        RGBA(22, 101, 52, 1),// verde oscuro
+                  "cancelado",      RGBA(75, 85, 99, 1), // gris oscuro
+                  "rechazado",      RGBA(185, 28, 28, 1), // rojo oscuro
+                  RGBA(156, 163, 175, 1)                    // Color por defecto (Negro)
+              )
+            Font: =Font.Arial
+            FontWeight: =FontWeight.Semibold
+            Height: =22
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            RadiusBottomLeft: =5
+            RadiusBottomRight: =5
+            RadiusTopLeft: =5
+            RadiusTopRight: =5
+            Size: =13
+            Text: =LookUp(T_STS_PROJECTS,nombreProyectoAsociado.Id = ThisItem.ID && status.Value = "activo",Proper(nombreEstado))
+            Width: =120
+            X: =523
+            Y: =9
+      - verificarTareas:
+          Control: Text@0.0.51
+          Properties:
+            Height: =24
+            Text: =CountRows(Filter(T_ACTIVE_PROJECT_TASKS,nombreProyectoAsociado.Id = ThisItem.ID,finalizado = true)) = Gallery3.AllItemsCount
+            Visible: =false
+            Width: =56
+            X: =1187
+            Y: =6
+      - btnAddTask:
+          Control: ModernButton@1.0.0
+          Properties:
+            Align: =Align.Center
+            Appearance: =ButtonAppearance.Secondary
+            FontWeight: =FontWeight.Semibold
+            Height: =18
+            Icon: ="Add"
+            OnSelect: |-
+              =Set(pouplista_3,true);
+              NewForm(Form3)
+            PaddingBottom: =2
+            PaddingLeft: =5
+            PaddingRight: =5
+            PaddingTop: =2
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Size: =11
+            Text: ="Crear Tarea"
+            VerticalAlign: =VerticalAlign.Middle
+            Visible: |-
+              =If(
+                  Or(Lower(estadoKRtext.Text) = "cerrado",Lower(estadoKRtext.Text) = "registrado",Lower(estadoKRtext.Text) = "rechazado", Lower(estadoKRtext.Text) = "cancelado"),
+                  false,
+                  Boolean(visibleBotonPerUser.Text)
+              )
+            Width: =100
+            X: =1125
+            Y: =44
+      - visibleBotonPerUser:
+          Control: Text@0.0.51
+          Properties:
+            Text: |-
+              =Or(
+                  !IsBlank(
+                      LookUp(
+                          T_ACTIVE_PROJECT_TASKS,
+                          nombreProyectoAsociado.Id = ThisItem.ID && User().Email in ShowColumns(responsableTarea,Email)
+                      )
+                  ),
+                  !IsBlank(
+                  LookUp(
+                          T_PROJECTS,
+                          ID = ThisItem.ID && User().Email = usuarioAprobador.Email
+                      )
+                  ),
+                  Lower(User().Email) = "josezunigaa@pacifico.com.pe"
+              )
+            Visible: =false
+            X: =269
+            Y: =68
+      - Gallery6_2:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Height: =30
+            Items: =ThisItem.responsables
+            TemplatePadding: =0
+            TemplateSize: =30
+            Width: =200
+            X: =125
+            Y: =165
+          Children:
+            - Container2_2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(52, 152, 47, 1)
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(62, 128, 149, 1)
+                  Height: =Self.Width
+                  RadiusBottomLeft: =30
+                  RadiusBottomRight: =30
+                  RadiusTopLeft: =30
+                  RadiusTopRight: =30
+                  Width: =30
+                Children:
+                  - TextCanvas6_2:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.Center
+                        Font: =Font.Arial
+                        FontColor: =RGBA(255, 255, 255, 1)
+                        Height: =30
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =11
+                        Text: =Left(First(Split(ThisItem.DisplayName, " ")).Value,1) & Left(Last(FirstN(Split(ThisItem.DisplayName, " "), CountRows(Split(ThisItem.DisplayName, " ")) - 1)).Value,1)
+                        VerticalAlign: =VerticalAlign.Middle
+                        Weight: ='TextCanvas.Weight'.Bold
+                        Width: =30
+            - Image1_2:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Self.Width
+                  Image: |
+                    =IfError(
+                        UsuariosdeOffice365.UserPhotoMetadata(ThisItem.Email).HasPhoto,
+                        false,
+                        UsuariosdeOffice365.UserPhotoV2(ThisItem.Email)
+                    )
+                  OnSelect: =Select(Parent)
+                  RadiusBottomLeft: =30
+                  RadiusBottomRight: =30
+                  RadiusTopLeft: =30
+                  RadiusTopRight: =30
+                  Tooltip: =ThisItem.DisplayName
+                  Width: =30
+      - TextCanvas4_13:
+          Control: Text@0.0.51
+          Properties:
+            Font: =Font.Arial
+            FontColor: =RGBA(0, 0, 0, 0.8)
+            Height: =25
+            Text: ="Responsables"
+            Visible: =If(Lower(estadoKRtext.Text)="registrado",false,true)
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =108
+            X: =10
+            Y: =171
+      - Container2:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =30
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =3
+            PaddingBottom: =8
+            PaddingTop: =8
+            Width: =350
+            X: =875
+            Y: =5
+          Children:
+            - btnEditarKr:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Align: =Align.Center
+                  Appearance: =ButtonAppearance.Secondary
+                  FillPortions: =1
+                  FontWeight: =FontWeight.Semibold
+                  Height: =25
+                  Icon: ="Edit"
+                  Layout: =ButtonLayout.IconOnly
+                  LayoutMaxWidth: =30
+                  LayoutMinWidth: =25
+                  OnSelect: =Set(pouplista,true)
+                  PaddingBottom: =2
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =2
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =12
+                  Text: ="Editar"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: |-
+                    =If(
+                        Or(Lower(estadoKRtext.Text) = "rechazado",Lower(estadoKRtext.Text) = "cerrado"),
+                        false,
+                        Boolean(visibleBotonPerUser.Text)
+                    )
+                  Width: =110
+                  X: =40
+                  Y: =40
+            - btnPausar:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Align: =Align.Center
+                  Appearance: =ButtonAppearance.Secondary
+                  FillPortions: =1
+                  FontWeight: =FontWeight.Semibold
+                  Height: =25
+                  Icon: ="Edit"
+                  Layout: =ButtonLayout.TextOnly
+                  LayoutMinWidth: =68
+                  OnSelect: |-
+                    =CambiarEstadoProyecto(
+                        ThisItem.ID,
+                        ThisItem.nombreKR,
+                        "pausado"
+                    );
+
+                    // pausar las tareas
+                    With(
+                        {
+                            _proyectoId: ThisItem.ID,
+                            _tareasProyecto: Filter(
+                                T_ACTIVE_PROJECT_TASKS,
+                                nombreProyectoAsociado.Id = ThisItem.ID &&
+                                estadoActual = "en curso"
+                            )
+                        },
+
+                        If(
+                            IsEmpty(_tareasProyecto),
+
+                            Notify(
+                                "El proyecto no tiene tareas pendientes de pausar.",
+                                NotificationType.Information
+                            ),
+
+                            ForAll(
+                                _tareasProyecto As _tarea,
+                                CambiarEstadoTarea(
+                                    _tarea.ID,
+                                    _tarea.nombreTareas,
+                                    "pausado",
+                                    false
+                                )
+                            );
+
+                            Notify(
+                                "Las tareas del proyecto fueron pausadas correctamente.",
+                                NotificationType.Success
+                            )
+                        )
+                    )
+
+                    /*
+                    Patch(// Se pone en inactivo el estado anterior
+                        T_STS_PROJECTS;
+                        LookUp(
+                            T_STS_PROJECTS;
+                            nombreProyectoAsociado.Id = ThisItem.ID && status.Value = "activo"
+                        );
+                        {status: {Value: "inactivo"}}
+                    );;
+
+                    //Registrar nuevo estado del proyecto
+                    Patch(
+                        T_STS_PROJECTS;
+                        Defaults(T_STS_PROJECTS);
+                        {
+                            nombreProyectoAsociado: {Id:ThisItem.ID; Value: ThisItem.nombreKR};
+                            nombreEstado: "pausado"
+                        }
+                    );;
+                    Patch(// se actualiza el estado actual en la tabla de proyectos
+                        T_PROJECTS;
+                        LookUp(
+                            T_PROJECTS;
+                            ID = ThisItem.ID
+                        );
+                        {
+                            estadoActual: "pausado"
+                        }
+                    );;
+                    */
+                  PaddingBottom: =2
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =2
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =12
+                  Text: ="Pausar"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: |-
+                    =If(
+                        Or(Lower(estadoKRtext.Text) = "cerrado",Lower(estadoKRtext.Text) <> "en curso"),
+                        false,
+                        Boolean(visibleBotonPerUser.Text)
+                    )
+                  Width: =110
+                  X: =40
+                  Y: =40
+            - btnBloquear:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Align: =Align.Center
+                  Appearance: =ButtonAppearance.Secondary
+                  FillPortions: =1
+                  FontWeight: =FontWeight.Semibold
+                  Height: =25
+                  Icon: ="Edit"
+                  Layout: =ButtonLayout.TextOnly
+                  LayoutMinWidth: =80
+                  OnSelect: |-
+                    =CambiarEstadoProyecto(
+                        ThisItem.ID,
+                        ThisItem.nombreKR,
+                        "bloqueado"
+                    );
+
+                    // pausar las tareas
+                    With(
+                        {
+                            _proyectoId: ThisItem.ID,
+                            _tareasProyecto: Filter(
+                                T_ACTIVE_PROJECT_TASKS,
+                                nombreProyectoAsociado.Id = ThisItem.ID &&
+                                estadoActual = "en curso"
+                            )
+                        },
+
+                        If(
+                            IsEmpty(_tareasProyecto),
+
+                            Notify(
+                                "El proyecto no tiene tareas pendientes de pausar.",
+                                NotificationType.Information
+                            ),
+
+                            ForAll(
+                                _tareasProyecto As _tarea,
+                                CambiarEstadoTarea(
+                                    _tarea.ID,
+                                    _tarea.nombreTareas,
+                                    "pausado",
+                                    false
+                                )
+                            );
+
+                            Notify(
+                                "Las tareas del proyecto fueron pausadas correctamente.",
+                                NotificationType.Success
+                            )
+                        )
+                    )
+                    /*
+                    Patch(// Se pone en inactivo el estado anterior
+                        T_STS_PROJECTS;
+                        LookUp(
+                            T_STS_PROJECTS;
+                            nombreProyectoAsociado.Id = ThisItem.ID && status.Value = "activo"
+                        );
+                        {status: {Value: "inactivo"}}
+                    );;
+
+                    //Registrar nuevo estado del proyecto
+                    Patch(
+                        T_STS_PROJECTS;
+                        Defaults(T_STS_PROJECTS);
+                        {
+                            nombreProyectoAsociado: {Id:ThisItem.ID; Value: ThisItem.nombreKR};
+                            nombreEstado: "bloqueado"
+                        }
+                    );;
+                    Patch(// se actualiza el estado actual en la tabla de proyectos
+                        T_PROJECTS;
+                        LookUp(
+                            T_PROJECTS;
+                            ID = ThisItem.ID
+                        );
+                        {
+                            estadoActual: "bloqueado"
+                        }
+                    );;
+                    */
+                  PaddingBottom: =2
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =2
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =12
+                  Text: ="Bloquear"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: |-
+                    =If(
+                        Or(Lower(estadoKRtext.Text) = "cerrado",Lower(estadoKRtext.Text) <> "en curso"),
+                        false,
+                        Boolean(visibleBotonPerUser.Text)
+                    )
+                  Width: =110
+                  X: =40
+                  Y: =40
+            - btnCancelar:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Align: =Align.Center
+                  Appearance: =ButtonAppearance.Secondary
+                  FillPortions: =1
+                  FontWeight: =FontWeight.Semibold
+                  Height: =25
+                  Icon: ="Edit"
+                  Layout: =ButtonLayout.TextOnly
+                  LayoutMinWidth: =70
+                  OnSelect: |-
+                    =Set(varShowConfirmation,true);
+                    Set(varlblConfirmTitle,"Confirmar cancelación del proyecto");
+                    Set(varlblConfirmDescription,"¿Deseas cancelar este proyecto y todas sus tareas activas?");
+                    Set(varlblConfirmContext,Gallery2.Selected.codigoKR & " · " & Gallery2.Selected.nombreKR);
+                    Set(varConfirmAction,"cancelar")
+                    /*
+                    CambiarEstadoProyecto(
+                        ThisItem.ID;
+                        ThisItem.nombreKR;
+                        "cancelado"
+                    );;
+                    */
+                  PaddingBottom: =2
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =2
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =12
+                  Text: ="Cancelar"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: |-
+                    =If(
+                        Or(Lower(estadoKRtext.Text) = "cerrado",Lower(estadoKRtext.Text) <> "en curso"),
+                        false,
+                        Boolean(visibleBotonPerUser.Text)
+                    )
+                  Width: =110
+                  X: =40
+                  Y: =40
+      - TextCanvas2_6:
+          Control: ModernText@1.0.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0.1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =1
+            Fill: =RGBA(0, 0, 0, 0.03)
+            Font: =Font.Arial
+            FontWeight: =FontWeight.Lighter
+            Height: =122
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Size: =13
+            Text: =ThisItem.motivoRechazo
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =If(Lower(estadoKRtext.Text)="rechazado",true,false)
+            Width: =425
+            X: =800
+            Y: =67
